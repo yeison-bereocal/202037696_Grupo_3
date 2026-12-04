@@ -1,10 +1,6 @@
-﻿# Lenguajes Interpretados - Tarea 2
-# Escenario 4: Control de Flujo en Destiladora de Bioetanol
-# Autor: Mauricio José Gómez Rubio
-
-def simular_control_flujo():
+﻿def simular_control_flujo() -> None:
     """Simula el control de caudal en una destiladora de bioetanol."""
-    caudal = 10.0
+    caudal: float = 10.0
 
     # Límite de seguridad: máximo 50 iteraciones de control por lote
     for ciclo in range(50):
