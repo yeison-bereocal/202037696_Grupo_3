@@ -1,39 +1,67 @@
-# ESCENARIO 2: Dosificación de Presión en Red de Gas Natural
-# Transductor: XMLP010BC71F
+from typing import Any, Dict
 
-PRESION_CRITICA_BAR: float = 6.0
-PRESION_MINIMA_BAR: float = 2.0
-PRESION_MAXIMA_NOMINAL_BAR: float = 4.5
+MAX_INTENTOS: int = 5
+
+MAPA_BME680: Dict[str, Dict[str, Any]] = {
+    "0x60": {
+        "registro": "Configuración de Filtro",
+        "status": True,
+        "calib_val": 12,
+        "limit": 100,
+    },
+    "0x61": {
+        "registro": "Control de Gas",
+        "status": True,
+        "calib_val": 55,
+        "limit": 200,
+    },
+    "0x62": {
+        "registro": "Datos de Humedad",
+        "status": False,
+        "calib_val": 88,
+        "limit": 90,
+    },
+}
 
 
-def simular_dosificacion_gas(
-    presion_inicial: float = 1.5, total_lecturas: int = 10
-) -> None:
-    """Simula el control de presión en una red de gas natural."""
-    presion = presion_inicial
+def consultar_registros_bme680() -> None:
+    """Ejecuta el sistema interactivo de consulta I2C del BME680."""
+    print("=" * 60)
+    print(" SISTEMA DE CONSULTA DE REGISTROS DE MEMORIA - BME680 ")
+    print("=" * 60)
 
-    for lectura in range(1, total_lecturas + 1):
-        print(
-            f"--- Lectura {lectura:02d} | "
-            f"Presión actual: {presion:.2f} Bar ---"
-        )
+    for consulta in range(1, MAX_INTENTOS + 1):
+        print(f"\n[Consulta {consulta} de {MAX_INTENTOS}]")
+        direccion = input(
+            "Ingrese la dirección hexadecimal (ej. 0x60) o 'salir': "
+        ).strip().lower()
 
-        # 1. Evaluación de condición crítica de seguridad
-        if presion >= PRESION_CRITICA_BAR:
-            print("CRÍTICO: Ruptura inminente. Abortar.")
-            break
+        if direccion == "salir":
+            print("\n[INFO] Consulta finalizada por el usuario.")
+            return
 
-        # 2. Control de rangos operacionales
-        if presion < PRESION_MINIMA_BAR:
-            print("Acción: Inyectando presión a la red")
-            presion += 0.5
-        elif PRESION_MINIMA_BAR <= presion <= PRESION_MAXIMA_NOMINAL_BAR:
-            print("Acción: Flujo nominal estabilizado")
-            presion += 0.1
+        datos_registro = MAPA_BME680.get(direccion)
+
+        if datos_registro is not None:
+            print(
+                f"\nREGISTRO ENCONTRADO EN LA DIRECCIÓN "
+                f"{direccion.upper()}:"
+            )
+            print("-" * 45)
+            for parametro, valor in datos_registro.items():
+                print(f" - {parametro.upper():<12}: {valor}")
+            print("-" * 45)
         else:
-            print("Acción: Purga de emergencia abierta")
-            presion -= 0.8
+            print(
+                f"\nERROR DE LECTURA: La dirección '{direccion}' "
+                "no existe en la memoria."
+            )
+
+    print(
+        "\n[ALERTA] Se ha alcanzado el límite máximo de consultas "
+        "de la sesión."
+    )
 
 
 if __name__ == "__main__":
-    simular_dosificacion_gas()
+    consultar_registros_bme680()
