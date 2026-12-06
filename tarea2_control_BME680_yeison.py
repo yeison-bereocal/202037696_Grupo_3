@@ -38,3 +38,4 @@ def simular_dosificacion_gas(
 if __name__ == "__main__":
     simular_dosificacion_gas()
 
+
